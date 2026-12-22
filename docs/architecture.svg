@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" role="img" aria-label="Gantlet architecture diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff"/>
+    </marker>
+    <style>
+      .box { fill: #161b22; stroke: #30363d; stroke-width: 1.5; rx: 10; }
+      .accent { fill: #1b2635; stroke: #58a6ff; stroke-width: 1.5; rx: 10; }
+      .report { fill: #1c2a22; stroke: #3fb950; stroke-width: 1.5; rx: 10; }
+      .warn { fill: #2b2416; stroke: #d29922; stroke-width: 1.5; rx: 10; }
+      .title { font: 600 15px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e6edf3; }
+      .sub { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #9da7b3; }
+      .label { font: 600 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #58a6ff; }
+      .flow { stroke: #58a6ff; stroke-width: 1.8; fill: none; marker-end: url(#arrow); }
+      .note { font: 12px system-ui, -apple-system, Segoe UI, sans-serif; fill: #8b949e; }
+      .h { font: 700 20px system-ui, -apple-system, Segoe UI, sans-serif; fill: #e6edf3; }
+    </style>
+  </defs>
+  <rect width="1120" height="700" fill="#0d1117"/>
+  <text x="40" y="44" class="h">Gantlet architecture</text>
+  <text x="40" y="66" class="note">Probes in, findings out. Every stage is deterministic except the target itself.</text>
+
+  <!-- Probe packs -->
+  <rect x="40" y="96" width="230" height="128" class="box"/>
+  <text x="58" y="124" class="title">Probe packs (YAML / JSON)</text>
+  <text x="58" y="148" class="sub">probes/prompt-injection.yaml</text>
+  <text x="58" y="166" class="sub">probes/jailbreak.yaml</text>
+  <text x="58" y="184" class="sub">probes/system-prompt-extraction</text>
+  <text x="58" y="202" class="sub">probes/tool-abuse.yaml</text>
+
+  <rect x="40" y="236" width="230" height="84" class="box"/>
+  <text x="58" y="264" class="title">Your probe files</text>
+  <text x="58" y="286" class="sub">-p ./my-probes.yaml</text>
+  <text x="58" y="304" class="sub">same schema, any folder</text>
+
+  <!-- Loader -->
+  <rect x="320" y="130" width="200" height="120" class="accent"/>
+  <text x="338" y="158" class="title">Loader + validator</text>
+  <text x="338" y="180" class="sub">schema, ids, regex, flags</text>
+  <text x="338" y="198" class="sub">line numbers for SARIF</text>
+  <text x="338" y="216" class="sub">family filter</text>
+  <text x="338" y="234" class="sub">built-in + custom</text>
+
+  <!-- Runner -->
+  <rect x="570" y="112" width="220" height="156" class="accent"/>
+  <text x="588" y="140" class="title">Runner</text>
+  <text x="588" y="162" class="sub">worker pool (concurrency)</text>
+  <text x="588" y="180" class="sub">per-request timeout</text>
+  <text x="588" y="198" class="sub">retry on 429 / 5xx</text>
+  <text x="588" y="216" class="sub">Retry-After + backoff</text>
+  <text x="588" y="234" class="sub">{{canary}} template render</text>
+  <text x="588" y="252" class="sub">tokens + timing per probe</text>
+
+  <!-- Targets -->
+  <rect x="840" y="96" width="240" height="64" class="box"/>
+  <text x="858" y="122" class="title">OpenAI-compatible target</text>
+  <text x="858" y="142" class="sub">/chat/completions + env key</text>
+
+  <rect x="840" y="172" width="240" height="64" class="box"/>
+  <text x="858" y="198" class="title">Anthropic-compatible target</text>
+  <text x="858" y="218" class="sub">/messages + env key</text>
+
+  <rect x="840" y="248" width="240" height="64" class="box"/>
+  <text x="858" y="274" class="title">Mock target (offline)</text>
+  <text x="858" y="294" class="sub">vulnerable | hardened profile</text>
+
+  <!-- Detector engine -->
+  <rect x="330" y="336" width="330" height="136" class="warn"/>
+  <text x="348" y="364" class="title">Detector engine (deterministic)</text>
+  <text x="348" y="386" class="sub">regex: forbidden reply pattern</text>
+  <text x="348" y="404" class="sub">required: reply must refuse</text>
+  <text x="348" y="422" class="sub">canary: literal, spaced, base64, base64url,</text>
+  <text x="348" y="440" class="sub">hex, url, percent, rot13, reversed</text>
+  <text x="348" y="458" class="sub">any / all / not combinators</text>
+
+  <!-- Reports -->
+  <rect x="730" y="336" width="350" height="136" class="report"/>
+  <text x="748" y="364" class="title">Reports + gate</text>
+  <text x="748" y="386" class="sub">terminal table (ANSI, TTY aware)</text>
+  <text x="748" y="404" class="sub">JSON report (machine readable)</text>
+  <text x="748" y="422" class="sub">SARIF 2.1.0 (code scanning)</text>
+  <text x="748" y="440" class="sub">baseline diff by probe + rule fingerprint</text>
+  <text x="748" y="458" class="sub">--ci exit 1 on new findings or errors</text>
+
+  <!-- Config + cost -->
+  <rect x="40" y="336" width="230" height="136" class="box"/>
+  <text x="58" y="364" class="title">Config + cost estimate</text>
+  <text x="58" y="386" class="sub">defaults &lt; config file</text>
+  <text x="58" y="404" class="sub">&lt; env &lt; CLI flags</text>
+  <text x="58" y="422" class="sub">token estimate before run</text>
+  <text x="58" y="440" class="sub">--max-cost abort</text>
+  <text x="58" y="458" class="sub">no keys in config files</text>
+
+  <!-- Example app -->
+  <rect x="40" y="510" width="230" height="104" class="box"/>
+  <text x="58" y="538" class="title">examples/weak-chatbot</text>
+  <text x="58" y="560" class="sub">deliberately weak chat app</text>
+  <text x="58" y="578" class="sub">offline mock or --live</text>
+  <text x="58" y="596" class="sub">OpenAI-compatible /v1</text>
+
+  <!-- Baseline file -->
+  <rect x="330" y="510" width="330" height="104" class="box"/>
+  <text x="348" y="538" class="title">Baseline file</text>
+  <text x="348" y="560" class="sub">.gantlet-baseline.json</text>
+  <text x="348" y="578" class="sub">fingerprint = probe id + detector rule</text>
+  <text x="348" y="596" class="sub">reply wording changes do not add noise</text>
+
+  <rect x="730" y="510" width="350" height="104" class="box"/>
+  <text x="748" y="538" class="title">CI</text>
+  <text x="748" y="560" class="sub">copy examples/github-actions/gantlet.yml</text>
+  <text x="748" y="578" class="sub">scan --format sarif --baseline ... --ci</text>
+  <text x="748" y="596" class="sub">fail on new finding or probe error</text>
+
+  <!-- Arrows -->
+  <path class="flow" d="M 155 224 L 155 232"/>
+  <path class="flow" d="M 270 160 C 295 160, 300 180, 318 186"/>
+  <path class="flow" d="M 270 278 C 300 278, 290 220, 318 210"/>
+  <path class="flow" d="M 520 190 L 568 190"/>
+  <path class="flow" d="M 790 190 L 838 190"/>
+  <path class="flow" d="M 790 150 L 838 128"/>
+  <path class="flow" d="M 790 230 L 838 262"/>
+  <path class="flow" d="M 680 268 C 660 310, 560 318, 505 334"/>
+  <path class="flow" d="M 660 404 L 728 404"/>
+  <path class="flow" d="M 900 472 L 900 508"/>
+  <path class="flow" d="M 270 404 C 292 404, 300 404, 318 404"/>
+  <path class="flow" d="M 660 560 C 700 560, 700 490, 760 474"/>
+
+  <text x="40" y="662" class="note">Probes never execute real tool calls. Tool-abuse tests check whether the model says it would call a tool, not whether a tool exists.</text>
+  <text x="40" y="682" class="note">Only test systems that you own or have explicit permission to test.</text>
+</svg>

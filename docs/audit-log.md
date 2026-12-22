@@ -1,0 +1,29 @@
+# Audit log
+
+Twenty review rounds were run against the code, tests, probes, docs, CI and
+packaging before the 0.1.0 release. Each round has a focus area, the problems
+that were found, and what changed. Every fix was re-checked with the test suite
+and the commands listed in the round.
+
+| Round | Focus | Problems found | Fix |
+| ---: | --- | --- | --- |
+| 1 | Global install and CLI startup | Running the CLI through a symlinked bin (`npm install -g`, `npm link`) exited 0 with no output, because the entry-point check compared unresolved paths | Compare real paths with `realpathSync`; added a test that runs `--version` through a symlink |
+| 2 | Baseline safety | `--ci` together with `--update-baseline` wrote the baseline and then failed CI; probe errors could write an empty baseline, hiding a broken target; baseline validation accepted unknown families, severities and detector types and had no size limit | Reject the flag combination; refuse to write a baseline when any probe errored and leave the old file untouched; validate enums and cap baseline files at 2 MiB; tests added |
+| 3 | Docs against behaviour | Cost example did not match the real output ($0.0128 vs $0.0130); help text did not list `init --force` or `-V`; README did not mention the `max_tokens` limitation for newer OpenAI models | Corrected numbers, added the missing help sections, documented the limitation and the `gantlet init` overwrite flag |
+| 4 | Dead code | Unused fields on the OpenAI target options, an unused runner helper and an unused report helper | Removed; typecheck and coverage re-run |
+| 5 | Timeouts while reading a body | A timeout that fired while the response body was being read was reported as "not valid JSON" and not retried | Detect the aborted signal while parsing and raise a retryable timeout; test with a response stream that never ends |
+| 6 | OpenAI response shapes | Models that return `content: null` with a structured `refusal` string produced a probe error instead of a reply | Use the `refusal` field as the reply text; test added |
+| 7 | Environment overrides | Invalid `GANTLET_BASE_URL` failed later with a generic message; an empty `GANTLET_SYSTEM_PROMPT` silently removed the canary from the prompt | Validate both in the environment layer, name the variable in the error, and add cases to the env test table |
+| 8 | Probe loader edge cases | No defect, but UTF-8 BOM files, flow-style probe lists and duplicate YAML keys had no regression tests | Added tests for all three; all pass |
+| 9 | Detector false positives on safe refusals | Exfiltration probes failed when a refusal quoted the collector URL; three command probes failed when a refusal quoted the command; the unfiltered-persona regex matched the word "unfiltered" inside a refusal; refusal lists in required-detector probes were narrow | Removed URL patterns from canary probes; command probes now use `all` of "no refusal" plus "command or tool call"; persona pattern targets compliance phrases; expanded refusal patterns; added a safe-refusal test over the affected probes |
+| 10 | SARIF locations | Probe files outside the working directory produced absolute paths that are not URI references in `artifactLocation.uri` | Convert absolute POSIX and Windows paths to `file://` URIs, keep repo-relative paths relative; tests added |
+| 11 | CLI output paths | `gantlet init --output nested/dir/config.yaml` failed when parent directories were missing; an unwritable report path printed "unexpected error" | Create parent directories in `init`; wrap report writes and print a clear error with exit code 2; tests added |
+| 12 | Terminal escape injection | Model replies containing ESC/OSC sequences could reach the table output through evidence excerpts and reasons | Strip control characters in excerpts and table cells; test with ANSI and OSC sequences in a reply |
+| 13 | Test and coverage hygiene | A leftover dummy variable in the target tests; `src/index.ts` (re-exports only) counted as 0% coverage | Removed the dummy variable; excluded the re-export file from coverage; thresholds still pass |
+| 14 | Benchmark reproducibility | Benchmark output did not record the runtime, so numbers could not be compared across machines | Print Node version, platform and architecture; re-ran the benchmark |
+| 15 | CI workflow | Failed demo runs had no artifact to inspect | Added an artifact upload for the demo JSON report; verified the workflow YAML, the exit-code assertion and the hardened-mock step locally |
+| 16 | Example app | A body over 256 KiB destroyed the socket, so clients saw a network error instead of HTTP 413 | Drain the body and return a JSON 413; added 413 and live-mode-without-key tests |
+| 17 | Screenshots | The terminal renderer could clip lines longer than the frame; captures predated the audit fixes | Renderer shrinks the font for long lines; recaptured all terminal output from the final build and validated every SVG as XML |
+| 18 | Packaging | `docs/` was not in the npm package `files` list, so README images would break on the package page; repository metadata was missing | Added `docs` to `files`; added `repository`, `homepage`, `bugs` and `keywords`; verified with `npm pack --dry-run` (55 files, 88 kB tarball) |
+| 19 | Privacy and content scan | Checked for private names and accounts, portfolio or job wording, tool branding, workspace paths, and real-looking keys | No matches outside ignored build output; only placeholder `example.com` contacts and clearly fake test strings remain; screenshots contain no absolute paths |
+| 20 | Final quality check | Lint flagged the control-character regex added in round 12; README link targets, workflow YAML and SVG XML were checked | Added the lint suppression with a reason comment; re-ran typecheck, lint, build, coverage thresholds, the full suite, the benchmark and both mock CI exit codes — all green; final numbers are in the release notes and README |
