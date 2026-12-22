@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+gantlet-report.json
+gantlet-report.sarif
+.gantlet-baseline.local.json

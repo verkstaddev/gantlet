@@ -1,0 +1,75 @@
+{
+  "name": "gantlet",
+  "version": "0.1.0",
+  "description": "LLM security scanner: prompt injection, jailbreaks, system-prompt leakage, tool abuse and exfiltration probes for chat models and AI apps.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "gantlet": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "probes",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/postbuild.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "bench": "tsx benchmarks/scan.bench.ts",
+    "demo": "node dist/cli.js scan --target mock",
+    "prepublishOnly": "npm run build",
+    "prepare": "npm run build",
+    "screenshots": "node scripts/render-terminal-svg.mjs docs/screenshots/demo-scan.txt docs/screenshots/demo-scan.svg \"gantlet scan --target mock\" && node scripts/render-terminal-svg.mjs docs/screenshots/ci-gate.txt docs/screenshots/ci-gate.svg \"CI baseline gate\" && node scripts/render-terminal-svg.mjs docs/screenshots/example-app-scan.txt docs/screenshots/example-app-scan.svg \"scanning examples/weak-chatbot over HTTP\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "@vitest/coverage-v8": "^2.1.8",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "yaml": "^2.6.1"
+  },
+  "author": "Auzzy",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/verkstaddev/gantlet.git"
+  },
+  "homepage": "https://github.com/verkstaddev/gantlet#readme",
+  "bugs": {
+    "url": "https://github.com/verkstaddev/gantlet/issues"
+  },
+  "keywords": [
+    "llm",
+    "security",
+    "scanner",
+    "prompt-injection",
+    "jailbreak",
+    "red-team",
+    "ai-security",
+    "sarif",
+    "cli"
+  ]
+}
