@@ -1,0 +1,65 @@
+# Copy this file into .github/workflows/gantlet.yml in your own repository.
+#
+# What it does:
+#   1. Installs Gantlet from GitHub (swap in `npm install -g gantlet` once it is on npm).
+#   2. Scans the chat model or AI app that your repository configures in gantlet.config.yaml.
+#   3. Uploads a SARIF report to GitHub code scanning.
+#   4. Fails the job with exit code 1 when a new finding appears compared with the committed baseline.
+#
+# Setup:
+#   - Commit gantlet.config.yaml and .gantlet-baseline.json (created with:
+#     gantlet scan --update-baseline --baseline .gantlet-baseline.json).
+#   - Add your API key as a repository secret, for example OPENAI_API_KEY.
+#     Never commit keys. target.api_key_env in the config file names the secret.
+#   - Only scan systems that you own or have explicit permission to test.
+
+name: Gantlet LLM security scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  gantlet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Gantlet
+        run: npm install -g github:verkstaddev/gantlet#main
+
+      - name: Set up baseline file if the repository does not have one yet
+        run: |
+          if [ ! -f .gantlet-baseline.json ]; then
+            echo '{"version":1,"tool":"gantlet","created_at":"1970-01-01T00:00:00.000Z","target":"unset","fingerprints":[]}' > .gantlet-baseline.json
+          fi
+
+      - name: Scan
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          gantlet scan \
+            --config gantlet.config.yaml \
+            --baseline .gantlet-baseline.json \
+            --format sarif \
+            --output gantlet.sarif \
+            --ci
+
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: gantlet.sarif
+          category: gantlet
